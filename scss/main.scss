@@ -99,6 +99,10 @@ button {
             background-color: #292;
             color: #eee;
         }
+        &.pending {
+            background-color: rgb(228, 180, 3);
+            color: #323232;
+        }
     }
     &.rcBtn {
         width: 90%;
@@ -159,6 +163,11 @@ div {
     }
 }
 
+footer {
+    min-height: 350px;
+    vertical-align: middle;
+}
+
 h1, h2, h3, h4, h5, h6 {
     color: config.$hdg-color;
     font-family: config.$font-header;
@@ -194,17 +203,15 @@ img {
     }
 }
 
-input {
+input[type="text"] {
     font-family: config.$font-mono;
     border-color: rgb(44, 59, 71);
     box-shadow: 1px 1px 5px #555 inset;
     color: #262936;
     vertical-align: middle;
-    &.command {
-        background-color: rgb(196, 194, 186);
-    }
-    &.config {
-        background-color: rgb(196, 194, 186);
+    background-color: rgb(196, 194, 186);
+    &:focus {
+        background-color: rgb(245, 235, 196);
     }
 }
 
@@ -223,7 +230,7 @@ p {
         font-family: config.$font-label;
         &.main {
             font-weight: bold;
-            font-size: 2em;
+            font-size: 1.5em;
             vertical-align: middle;
         }
     }
@@ -236,6 +243,10 @@ p {
       &.ERR {
         color: red;
       }
+    }
+    &.right_label {
+        text-align: right;
+        vertical-align: middle;
     }
   }
 

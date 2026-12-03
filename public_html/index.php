@@ -16,8 +16,11 @@ include_once(module('head_begin'));
 	<div id="content" class="content container" role="main">
 
 		<div class="row">
-			<div class="col-6">
+			<div class="col-4">
 				<p class="label main">HESTIA C2</p>
+			</div>
+			<div class="col-2">
+				<p id="vStr" class="version">&Delta;</p>
 			</div>
 			<div class="col-3">
 				<input type="text" class="form-control config" id="cfg_ip" value="0.0.0.0">
@@ -90,7 +93,10 @@ include_once(module('head_begin'));
 
 		<!-- COMMAND INPUT ------------------------------------------------- -->
 		<div class="row">
-			<div class="col-10">
+			<div class="col-1">
+				<p class="right_label">CMD</p>
+			</div>
+			<div class="col-9">
 				<input type="text" class="form-control command" id="wsSendMsg">
 			</div>
 			<div class="col-2 rc">

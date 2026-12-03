@@ -35,6 +35,7 @@ let baseSpeed
 let adc0Trig
 // let adc1Trig
 // let adc2Trig
+let vStrEl          // version string element
 
 let recvMsg = ''
 let consoleEl
@@ -70,11 +71,17 @@ function receiveMsg(event) {
                     adc0Trig.value = recvMsg['adc0_trigger']
                     // adc1Trig.value = recvMsg['adc1_trigger']
                     // adc2Trig.value = recvMsg['adc2_trigger']
+                    vStrEl.innerHTML = 'v.'+ recvMsg['version']
                     break;
+                case 'DIR':
+                case 'SPD':
+                    const btn = document.getElementById(recvMsg['cmd'])
+                    btn.classList.add('active')
+                    break
                 default:
                     let pstr = []
                     for (const key in recvMsg) {
-                        if(recvMsg[key]) {    // don't bother with blank entries
+                        if(recvMsg[key] != '') {    // don't bother with blank entries
                             pstr.push(`${key}: ${recvMsg[key]}`)
                         }
                     }
@@ -84,23 +91,27 @@ function receiveMsg(event) {
     }
 }
 
-function setConnectButton(state) {
+function setConnectButton() {
     wsState = wsSocketState()
     switch (wsState) {
         case WebSocket.CONNECTING:
-            connectBtn.classList.add('active')
+            connectBtn.classList.add('pending')
+            connectBtn.classList.remove('active')
             connectBtn.innerHTML = 'connecting'
             break
         case WebSocket.OPEN:
             connectBtn.classList.add('active')
+            connectBtn.classList.remove('pending')
             connectBtn.innerHTML = 'disconnect'
             break
         case WebSocket.CLOSING:
-            connectBtn.classList.add('active')
+            connectBtn.classList.add('pending')
+            connectBtn.classList.remove('active')
             connectBtn.innerHTML = 'disconnecting'
             break
         case WebSocket.CLOSED:
             connectBtn.classList.remove('active')
+            connectBtn.classList.remove('pending')
             connectBtn.innerHTML = 'connect'
             break
     }
@@ -112,16 +123,16 @@ function startStateChecking() {
         if (wsState !== prevWSstate) {
             // State has changed
             prevWSstate = wsState   // reset
+            setConnectButton()
             switch (wsState) {
                 case WebSocket.CONNECTING:
                     break
                 case WebSocket.OPEN:
-                    setConnectButton()
                     terminal.print('Connected')
                     break
                 case WebSocket.CLOSING:
+                    break
                 case WebSocket.CLOSED:
-                    setConnectButton()
                     terminal.print('Closed')
                     break
             }
@@ -144,6 +155,15 @@ function sendMessage(msg) {
     }
 }
 
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+function clearCtrlBtns(ids) {
+    const buttons = ids.map(id => document.getElementById(id)).filter(Boolean)
+    buttons.forEach(b => b.classList.remove('active'))
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     connectBtn = document.getElementById('wsConnect')
     const ipInput = document.getElementById('cfg_ip')
@@ -157,6 +177,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // adc1Trig = document.getElementById('adc1_trigger')
     // adc2Trig = document.getElementById('adc2_trigger')
     const cfgBtn = document.getElementById('cfgBtn')
+    vStrEl = document.getElementById('vStr')
 
     // Helper function to wire up a button group with exclusive 'active' states
     const setupButtonGroup = (ids) => {
@@ -173,9 +194,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
                 // Send the message using the button's ID
                 sendMessage(btn.id)
-            });
-        });
-    };
+            })
+        })
+    }
 
     ipInput.value = ws_ip
 
@@ -205,6 +226,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 break
             case WebSocket.OPEN:
                 // Currently connected, so disconnect
+                clearCtrlBtns(directions)
+                clearCtrlBtns(speeds)
                 terminal.print('Disconnecting... ')
                 wsSocketDisconnect()
                 break
@@ -213,15 +236,37 @@ window.addEventListener('DOMContentLoaded', () => {
                 break
             case WebSocket.CLOSED:
                 // Currently disconnected, so connect
+                clearCtrlBtns(directions)
+                clearCtrlBtns(speeds)
                 terminal.print('Connecting... ')
                 wsSocketConnect(receiveMsg, ws_ip, ws_port, ws_route)
                 break
         }
-        setTimeout(() => {
-            if (wsSocketState() !== WebSocket.OPEN) {
-                terminal.print('No connection')
+
+        // wait 1 sec then check state every second
+        setTimeout(async () => {
+            wsState = wsSocketState()
+            while(wsState == WebSocket.CONNECTING || wsState == WebSocket.CLOSING) {
+                wsState = wsSocketState()
+                setConnectButton()
+                await sleep(1000)
             }
-        }, 5000)
+
+            if (wsSocketState() == WebSocket.OPEN) {
+                // We've made a connection
+                // Let's ensure the robot is stopped and standard speed selected
+                sendMessage('DIR_STOP')
+                await sleep(1000)
+                sendMessage('SP_NORMAL')
+                await sleep(1000)
+                // Let's get the config
+                clickBtn(cfgBtn, '...')
+                sendMessage('CONFIG')
+            } else {
+                terminal.print('No connection.')
+            }
+            setConnectButton()
+        }, 1000)
     })
 
     // Send the 'STATUS' command

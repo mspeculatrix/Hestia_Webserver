@@ -87,6 +87,10 @@ button.ctrlBtn.active {
   background-color: #292;
   color: #eee;
 }
+button.ctrlBtn.pending {
+  background-color: rgb(228, 180, 3);
+  color: #323232;
+}
 button.rcBtn {
   width: 90%;
   margin: 5px auto;
@@ -138,6 +142,11 @@ div#remote_control {
   background-size: 100% 100%;
 }
 
+footer {
+  min-height: 350px;
+  vertical-align: middle;
+}
+
 h1, h2, h3, h4, h5, h6 {
   color: rgb(32, 102, 92);
   font-family: "NotoSans", "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
@@ -172,18 +181,16 @@ img.mx80img {
   margin: 0 auto;
 }
 
-input {
+input[type=text] {
   font-family: "NotoSansMono", "Courier New", Courier, monospace;
   border-color: rgb(44, 59, 71);
   box-shadow: 1px 1px 5px #555 inset;
   color: #262936;
   vertical-align: middle;
-}
-input.command {
   background-color: rgb(196, 194, 186);
 }
-input.config {
-  background-color: rgb(196, 194, 186);
+input[type=text]:focus {
+  background-color: rgb(245, 235, 196);
 }
 
 main {
@@ -201,7 +208,7 @@ p.label {
 }
 p.label.main {
   font-weight: bold;
-  font-size: 2em;
+  font-size: 1.5em;
   vertical-align: middle;
 }
 p.msg {
@@ -214,6 +221,10 @@ p.msg {
 }
 p.msg.ERR {
   color: red;
+}
+p.right_label {
+  text-align: right;
+  vertical-align: middle;
 }
 
 small {
