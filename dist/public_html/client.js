@@ -13,10 +13,20 @@ const ws_port = '8080'
 const ws_route = ''
 const checkStateInterval = 1000
 const buttonStatePause = 1000
+
+const playSymbol = '&#x23F5;'
+const pauseSymbol = '&#x23F8;'
+const stopSymbol ='&#x23F9;'
+const warningSymbol = '&#x26A0;'
+
 let connectBtn
+let stopBtn
+
+let currentFieldVal
+
+let dirState = 'STOP'
 
 const directions = [
-        'DIR_STOP',
         'FWD_STR',
         'FWD_TURN_L',
         'FWD_TURN_R',
@@ -54,6 +64,16 @@ function clickBtn(btnEl, label) {
     }, buttonStatePause)
 }
 
+function fieldConnError(fieldEl) {
+    fieldEl.value = currentFieldVal
+    fieldEl.classList.add('warning')
+    setTimeout(() => {
+        fieldEl.classList.remove('warning')
+    }, 500)
+    terminal.print('No connection!')
+
+}
+
 // Callback for wsSocketConnect()
 function receiveMsg(event) {
     console.log(event.data)
@@ -75,13 +95,15 @@ function receiveMsg(event) {
                     break;
                 case 'DIR':
                 case 'SPD':
-                    const btn = document.getElementById(recvMsg['cmd'])
-                    btn.classList.add('active')
+                    if(recvMsg['cmd'] !== 'DIR_STOP') {
+                        const btn = document.getElementById(recvMsg['cmd'])
+                        btn.classList.add('active')
+                    }
                     break
                 default:
                     let pstr = []
                     for (const key in recvMsg) {
-                        if(recvMsg[key] != '') {    // don't bother with blank entries
+                        if(recvMsg[key] !== '') {    // don't bother with blank entries
                             pstr.push(`${key}: ${recvMsg[key]}`)
                         }
                     }
@@ -117,6 +139,28 @@ function setConnectButton() {
     }
 }
 
+// Set up a text input field used for configuration. This function adds
+// the event listener and determines the string sent when Enter is pressed.
+function setupConfigField(fieldEl, tag) {
+    fieldEl.addEventListener('focus', (event) => {
+        currentFieldVal = fieldEl.value
+    })
+    fieldEl.addEventListener('keyup', (event) => {
+        event.preventDefault();
+        if (event.key === 'Enter') {
+            if(wsState === WebSocket.OPEN) {
+                let msg = 'CFG:' + tag + ':' + fieldEl.value
+                sendMessage(msg)
+            } else {
+                fieldConnError(fieldEl)
+            }
+            fieldEl.blur()
+        }
+    })
+}
+
+// Periodically check the connection state in order to show the
+// current state on the connect button if something has changed.
 function startStateChecking() {
     const checkID = setInterval(() => {
         wsState = wsSocketState()
@@ -166,6 +210,8 @@ function clearCtrlBtns(ids) {
 
 window.addEventListener('DOMContentLoaded', () => {
     connectBtn = document.getElementById('wsConnect')
+    let stopStatus = 'STOP'
+    stopBtn = document.getElementById('STOP')
     const ipInput = document.getElementById('cfg_ip')
     const statusBtn = document.getElementById('statusBtn')
     const messageText = document.getElementById('wsSendMsg')
@@ -187,13 +233,24 @@ window.addEventListener('DOMContentLoaded', () => {
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
                 // Remove 'active' from all buttons in this specific group
-                buttons.forEach(b => b.classList.remove('active'))
+                if(wsState === WebSocket.OPEN) {
+                    buttons.forEach(b => b.classList.remove('active'))
 
-                // Add 'active' to the clicked button
-                btn.classList.add('active')
+                    // Add 'active' to the clicked button
+                    btn.classList.add('active')
 
-                // Send the message using the button's ID
-                sendMessage(btn.id)
+                    if(ids == directions) {
+                        // Ensure stop button is disabled and in correct mode.
+                        stopBtn.classList.remove('stopped')
+                        stopStatus = 'RESUME'
+                        stopBtn.innerHTML = pauseSymbol
+                        dirState = btn.id
+                        console.log(dirState)
+                    }
+
+                    // Send the message using the button's ID
+                    sendMessage(btn.id)
+                }
             })
         })
     }
@@ -217,6 +274,21 @@ window.addEventListener('DOMContentLoaded', () => {
     // ---   CONTROL BUTTONS
     // -------------------------------------------------------------------------
 
+    stopBtn.addEventListener('click', () => {
+        if(dirState !== 'STOP') {
+            if(stopStatus === 'STOP') {
+                stopStatus = 'RESUME'
+                stopBtn.classList.remove('stopped')
+                stopBtn.innerHTML = pauseSymbol
+            } else {
+                stopStatus = 'STOP'
+                stopBtn.classList.add('stopped')
+                stopBtn.innerHTML = playSymbol
+            }
+            sendMessage(stopStatus)
+        }
+    })
+
     connectBtn.addEventListener('click', () => {
         // Update wsState to make sure we're up to date
         wsState = wsSocketState()
@@ -228,6 +300,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 // Currently connected, so disconnect
                 clearCtrlBtns(directions)
                 clearCtrlBtns(speeds)
+                stopBtn.innerHTML = stopSymbol
                 terminal.print('Disconnecting... ')
                 wsSocketDisconnect()
                 break
@@ -238,6 +311,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 // Currently disconnected, so connect
                 clearCtrlBtns(directions)
                 clearCtrlBtns(speeds)
+                dirState = 'STOP'
+                stopStatus = 'STOP'
                 terminal.print('Connecting... ')
                 wsSocketConnect(receiveMsg, ws_ip, ws_port, ws_route)
                 break
@@ -284,7 +359,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // ---   INPUT FIELDS
     // -------------------------------------------------------------------------
 
-    ipInput.addEventListener('keyup', (event) => {
+     ipInput.addEventListener('keyup', (event) => {
         event.preventDefault();
         if (event.key === 'Enter') {
             ws_ip = ipInput.value
@@ -293,49 +368,26 @@ window.addEventListener('DOMContentLoaded', () => {
     })
 
     // Send contents of message input field when <return> pressed
+    messageText.addEventListener('focus', (event) => {
+        currentFieldVal = ''
+        messageText.value = ''
+    })
     messageText.addEventListener('keyup', (event) => {
         event.preventDefault();
         if (event.key === 'Enter') {
-            sendMessage(messageText.value.toUpperCase())
-            messageText.blur()
+            if(wsState === WebSocket.OPEN) {
+                sendMessage(messageText.value.toUpperCase())
+                messageText.blur()
+            } else {
+                fieldConnError(messageText)
+            }
         }
     })
 
-    speedCalL.addEventListener('keyup', (event) => {
-        event.preventDefault();
-        if (event.key === 'Enter') {
-            let msg = 'CFG:SP_CAL_L:' + speedCalL.value
-            sendMessage(msg)
-            speedCalL.blur()
-        }
-    })
-
-    speedCalR.addEventListener('keyup', (event) => {
-        event.preventDefault();
-        if (event.key === 'Enter') {
-            let msg = 'CFG:SP_CAL_R:' + speedCalR.value
-            sendMessage(msg)
-            speedCalR.blur()
-        }
-    })
-
-    baseSpeed.addEventListener('keyup', (event) => {
-        event.preventDefault();
-        if (event.key === 'Enter') {
-            let msg = 'CFG:BASE_SPEED:' + baseSpeed.value
-            sendMessage(msg)
-            baseSpeed.blur()
-        }
-    })
-
-    adc0Trig.addEventListener('keyup', (event) => {
-        event.preventDefault();
-        if (event.key === 'Enter') {
-            let msg = 'CFG:ADC0_TRIG:' + adc0Trig.value
-            sendMessage(msg)
-            adc0Trig.blur()
-        }
-    })
+    setupConfigField(speedCalL, 'SP_CAL_L')
+    setupConfigField(speedCalR, 'SP_CAL_R')
+    setupConfigField(baseSpeed, 'BASE_SPEED')
+    setupConfigField(adc0Trig, 'ADC0_TRIG')
 
     startStateChecking()
 })

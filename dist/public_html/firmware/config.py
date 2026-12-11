@@ -10,7 +10,7 @@ class Config:
 	Basic configuration constants and default values.
 	"""
 
-	VERSION: str = '0.1.6'
+	VERSION: str = '0.1.11'
 
 	wlan: None | WLAN = None  # Will be populated by main.py
 	WIFI_SSID: str = 'Minerva'  # Your wifi SSID goes here
@@ -18,7 +18,7 @@ class Config:
 	MAX_CONN_TRIES: int = const(20)  # how many times we'll try to connect
 	WIFI_CONN_WAIT: int = const(15)  # secs we'll wait for wifi to connect
 
-	ota_status: str = 'NOT_RUN'
+	ota_status: str = 'NOT_RUN'  # Over-the-air update status
 
 	OTA_SERVER_ADDR: str = 'http://10.0.150.10:8100'  # Macbook
 	OTA_DIR: str = 'firmware'
@@ -45,8 +45,8 @@ class Config:
 
 	# Periods (in ms) to perform reversing and turning when carrying out
 	# obstacle avoidance manoeuvres.
-	AVOID_REV_TIME: int = 800
-	AVOID_TURN_TIME: int = 800
+	AVOID_REV_TIME: int = 500
+	AVOID_TURN_TIME: int = 500
 
 	# Flags used to indicate the source of an incoming message - WebSocket
 	# server, UART or USB-serial CLI.
@@ -60,16 +60,16 @@ class Config:
 	UART_RX: Pin = Pin(1)
 	UART_BAUD: int = const(115200)
 
-	# Following are needed only when using analogue sensors
+	# For analogue sensors
 	ADC0: Pin = Pin(26)
 	ADC1: Pin = Pin(27)
 	ADC2: Pin = Pin(28)
 
-	# Following are for digital sensors - eg, IR proximity sensors - if desired
-	PROX_SENSOR_L: Pin = Pin(17, Pin.IN, Pin.PULL_UP)
-	PROX_SENSOR_R: Pin = Pin(16, Pin.IN, Pin.PULL_UP)
+	# Foor digital IR proximity sensors
+	PROX_SENSOR_L: Pin = Pin(17, Pin.IN, Pin.PULL_DOWN)
+	PROX_SENSOR_R: Pin = Pin(16, Pin.IN, Pin.PULL_DOWN)
 
-	# For OLED panel, if used
+	# For OLED panel
 	SSD1306_I2C_ADDR: int = const(0x3C)
 	OLED_I2C_PORT: int = const(0)
 	OLED_I2C_SDA: Pin = Pin(20)

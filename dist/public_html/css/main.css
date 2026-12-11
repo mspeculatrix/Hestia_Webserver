@@ -120,6 +120,9 @@ button.rcBtn.inverted {
   -ms-transform: scale(-1, 1);
   transform: scale(-1, 1);
 }
+button.rcBtn.stopped {
+  background-color: rgb(246, 94, 43);
+}
 
 div#content {
   padding: 10px 5px;
@@ -191,6 +194,9 @@ input[type=text] {
 }
 input[type=text]:focus {
   background-color: rgb(245, 235, 196);
+}
+input[type=text].warning {
+  background-color: red;
 }
 
 main {

@@ -1,13 +1,13 @@
 {
   "name": "hestia_webserver",
   "version": "1.0.0",
-  "description": "The aim here is to use a website as a main command and commnication hub for the Hestia robot.",
+  "description": "Website used as a main command and commnication hub for the Hestia robot.",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "sass": "sass -w scss/main.scss public_html/css/main.css"
+    "sass": "sass -w scss/main.scss dist/public_html/css/main.css"
   },
   "devDependencies": {
     "sass": "^1.107.1"

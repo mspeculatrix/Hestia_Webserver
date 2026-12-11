@@ -101,8 +101,7 @@ counters: MotionCounters = MotionCounters(
 
 def sensor_isr(pin: Pin) -> None:
 	"""
-	ISR for when a digital proximity sensor triggers an interrupt by going low.
-	This function is needed only if using digital sensors with interrupts.
+	ISR for when a digital proximity sensor triggers an interrupt by going high.
 	This function must be kept extremely lightweight. We're just setting flags
 	that will get picked up by sensor_supervisor().
 	"""
@@ -149,6 +148,11 @@ async def execute_action(
 	Repertoire of asynchronous actions using non-blocking sleeps. These provide
 	basic obstacle avoidance.
 	"""
+
+	# Ignore spurious calls caused by motor noise
+	if not (left or right or analogue):
+		return
+
 	global display
 
 	prev_direction: int = MOTORCTRL._direction_state
@@ -281,13 +285,23 @@ async def sensor_supervisor() -> None:
 		await sensors.action_done.wait()  # instant response if action_done set
 		# Check digital sensors via the flag register
 		triggered: int = sensors.read_and_clear_flag_register()
-		if triggered:  # has a non-zero value
+		# if triggered has a non-zero value, then one of the sensors fired
+		if triggered:
 			sensors.action_done.clear()
 			try:
-				# Analyse which sensor(s) fired
-				left = bool(triggered & sensors.LEFT_TRIGGERED)
-				right = bool(triggered & sensors.RIGHT_TRIGGERED)
-				await execute_action(left=left, right=right)
+				# Brief 5ms debounce to filter out motor PWM spikes
+				await asyncio.sleep_ms(5)
+				# Analyse which sensor(s) fired.
+				left: bool = bool(
+					(triggered & sensors.LEFT_TRIGGERED)
+					and Config.PROX_SENSOR_L.value()
+				)
+				right: bool = bool(
+					(triggered & sensors.RIGHT_TRIGGERED)
+					and Config.PROX_SENSOR_R.value()
+				)
+				if left or right:
+					await execute_action(left=left, right=right)
 			finally:
 				# Reset 'idle' state even if an exception occurs
 				sensors.action_done.set()
@@ -342,6 +356,10 @@ async def handle_incoming_message(
 		MOTORCTRL.stop()
 		counters.save_counts()
 		response['a_count'], response['b_count'] = counters.stored_counts()
+		response['result'] = 'OK'
+	elif cmd_str == 'RESUME':
+		await sensors.action_done.wait()
+		MOTORCTRL.resume()
 		response['result'] = 'OK'
 	elif cmd_str == 'PARK':
 		await sensors.action_done.wait()

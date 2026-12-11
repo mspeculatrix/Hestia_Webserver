@@ -30,7 +30,11 @@ include_once(module('head_begin'));
 			</div>
 		</div>
 
+		<!-- CONTROL PANEL ------------------------------------------------- -->
+
 		<div id="remote_control">
+
+			<!-- DIRECTION BUTTONS ----------------------------------------- -->
 
 			<div class="row">
 				<div class="col-4 rc">
@@ -49,7 +53,7 @@ include_once(module('head_begin'));
 					<button type="button" id="ROTATE_L" class="rcBtn dirBtn">&cularr;</button>
 				</div>
 				<div class="col-4 rc">
-					<button type="button" id="DIR_STOP" class="rcBtn dirBtn">&#x23F9;</button>
+					<button type="button" id="STOP" class="rcBtn dirBtn stopped">&#x23F9;</button>
 				</div>
 				<div class="col-4 rc">
 					<button type="button" id="ROTATE_R" class="rcBtn dirBtn">&curarr;</button>
@@ -70,6 +74,7 @@ include_once(module('head_begin'));
 			<hr class="divider">
 
 			<!-- SPEED BUTTONS --------------------------------------------- -->
+
 			<div class="row">
 				<div class="col-2 rc">
 					<button type="button" id="SP_CRAWL" class="rcBtn speedBtn">&lt;&lt;</button>
@@ -92,6 +97,7 @@ include_once(module('head_begin'));
 		<hr class="divider">
 
 		<!-- COMMAND INPUT ------------------------------------------------- -->
+
 		<div class="row">
 			<div class="col-1">
 				<p class="right_label">CMD</p>
@@ -107,6 +113,7 @@ include_once(module('head_begin'));
 		</div>
 
 		<!-- CONSOLE ------------------------------------------------------- -->
+
 		<div id="console-container" class="row console-row">
 			<div class="col-12">
 				<div id="console" class="console-box" autocomplete="off"></div>

@@ -135,6 +135,9 @@ button {
             -ms-transform: scale(-1, 1);
             transform: scale(-1, 1);
         }
+        &.stopped {
+            background-color: rgb(246, 94, 43);
+        }
     }
 }
 
@@ -212,6 +215,9 @@ input[type="text"] {
     background-color: rgb(196, 194, 186);
     &:focus {
         background-color: rgb(245, 235, 196);
+    }
+    &.warning {
+        background-color: red;
     }
 }
 
