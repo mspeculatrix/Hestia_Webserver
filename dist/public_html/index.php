@@ -99,13 +99,16 @@ include_once(module('head_begin'));
 		<!-- COMMAND INPUT ------------------------------------------------- -->
 
 		<div class="row">
-			<div class="col-1">
-				<p class="right_label">CMD</p>
+			<div class="col-6 video-container">
+				<iframe
+					src="http://10.0.160.50:8889/cam?autoplay=true&muted=true&controls=false"
+					allow="autoplay; fullscreen">
+				</iframe>
 			</div>
-			<div class="col-9">
+			<div class="col-5">
 				<input type="text" class="form-control command" id="wsSendMsg">
 			</div>
-			<div class="col-2 rc">
+			<div class="col-1 rc">
 				<button type="button" id="statusBtn" class="ctrlBtn">
 					<strong>&#9432;</strong>
 				</button>
