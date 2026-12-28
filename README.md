@@ -1,6 +1,6 @@
 # HESTIA WEBSERVER
 
-The aim here is to use a website as a main command and commnication hub for the Hestia robot.
+The aim here is to use a website as a main command and communication hub for the Hestia robot.
 
 The site won't run on the robot itself but on a local server. For the time being, this is going to be my laptop, and I'll access the site via `localhost`. But I can foresee this being moved to a local network server.
 
